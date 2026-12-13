@@ -27,6 +27,60 @@ Acesse **http://127.0.0.1:8080** no servidor. Para mudar a porta, a imagem ou a
 interface de rede, copie `.env.example` para `.env` e ajuste os valores. O arquivo
 `.env` não deve ser enviado ao repositório.
 
+## Stack para o Dockhand
+
+No ambiente Docker do seu servidor, crie uma stack no editor do Dockhand e cole
+o YAML abaixo. Ele já publica a porta `8080` para acesso pela rede local e mantém
+o banco SQLite em um volume com nome fixo.
+
+```yaml
+services:
+  rtc:
+    image: ghcr.io/sergiofuchs/simulador-reforma-tributaria:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      RTC_DB: /dados/rtc.sqlite3
+    volumes:
+      - dados:/dados
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/nova', timeout=5).close()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  dados:
+    name: simulador-reforma-tributaria_dados
+```
+
+Inicie a stack e acesse **http://IP-DO-SERVIDOR:8080**. Se a porta já estiver
+ocupada, altere somente o primeiro número, por exemplo `8088:8080`.
+O webapp não possui autenticação; mantenha o acesso restrito à sua rede de confiança.
+
+### Atualizar no Dockhand sem perder o banco
+
+Abra a mesma stack e faça um redeploy com **Pull images** habilitado para baixar
+a imagem `latest` atualizada. O contêiner será substituído e continuará usando
+o arquivo `/dados/rtc.sqlite3` no volume `simulador-reforma-tributaria_dados`.
+Veja as opções de redeploy no [manual do Dockhand](https://dockhand.pro/manual/).
+
+Mantenha o nome do volume e o caminho `RTC_DB` nas próximas atualizações.
+Não exclua o volume nem use a opção de remover volumes ao apagar a stack:
+isso apaga as análises. O nome fixo também permite reutilizar o volume caso
+a stack seja recriada com outro nome, no mesmo servidor Docker.
+
+Se já instalou pelo `compose.yaml` deste repositório, esta stack reutiliza o mesmo
+volume de produção. Pare a instalação anterior antes de iniciar a stack no Dockhand,
+para evitar conflito de porta e duas instâncias acessando o mesmo banco.
+Um banco existente em outro volume não é migrado automaticamente.
+
+Antes de atualizar, faça um backup do banco: pare a stack, copie o arquivo
+`rtc.sqlite3` do volume e inicie a stack novamente. O volume persiste entre
+atualizações, mas não substitui um backup.
+
 ## Atualizar
 
 ```sh
