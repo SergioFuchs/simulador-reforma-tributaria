@@ -1,0 +1,58 @@
+name: Publicar imagem pronta
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Tag da release com o pacote pronto (ex.: v2026.12.13)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-imagem
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+    steps:
+      - name: Baixar e verificar o pacote
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "$RELEASE_TAG" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]]; then
+            echo "Tag de release inválida."
+            exit 1
+          fi
+          gh release download "$RELEASE_TAG" --pattern 'webapp-linux-amd64.tar.gz' --pattern 'webapp-linux-amd64.tar.gz.sha256'
+          sha256sum -c webapp-linux-amd64.tar.gz.sha256
+          docker load --input webapp-linux-amd64.tar.gz
+
+      - name: Publicar no GitHub Container Registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker image inspect "$IMAGE:$VERSION" > /dev/null
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:$VERSION" "$IMAGE:latest"
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:latest"
+          {
+            printf '## Imagem publicada\n\n'
+            printf '`%s:%s`\n\n' "$IMAGE" "$VERSION"
+            printf 'Também publicada como `%s:latest`.\n' "$IMAGE"
+          } >> "$GITHUB_STEP_SUMMARY"

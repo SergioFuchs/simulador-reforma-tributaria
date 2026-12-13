@@ -1,0 +1,19 @@
+name: simulador-reforma-tributaria
+
+services:
+  rtc:
+    image: ${RTC_IMAGE:-ghcr.io/sergiofuchs/simulador-reforma-tributaria:latest}
+    restart: unless-stopped
+    ports:
+      - "${RTC_BIND:-127.0.0.1}:${RTC_PORT:-8080}:8080"
+    volumes:
+      - dados:/dados
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/nova', timeout=5).close()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  dados:

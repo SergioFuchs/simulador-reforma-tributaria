@@ -1,0 +1,8 @@
+.env
+dist/
+*.tar
+*.tar.gz
+*.sqlite3
+*.db
+__pycache__/
+.venv/
