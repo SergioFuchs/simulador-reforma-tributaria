@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Tag da release com o pacote pronto (ex.: v2026.12.13)
+        description: 'Tag da release com o pacote pronto (ex.: v2026.12.13)'
         required: true
         type: string
 
