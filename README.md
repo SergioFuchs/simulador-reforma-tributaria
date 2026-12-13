@@ -65,8 +65,9 @@ a imagem pronta e seu checksum. O workflow deste repositório verifica o checksu
 publica as tags da versão e `latest` no GitHub Container Registry, sem receber um
 checkout dos fontes da aplicação.
 
-A primeira publicação no registro cria um pacote privado por padrão; a visibilidade
-do pacote deve ser configurada separadamente da visibilidade do repositório. Veja a
+As imagens desta distribuição podem ser baixadas sem login; o pull anônimo da
+versão `2026.12.13` foi verificado. Ao criar outro pacote, confira a visibilidade
+separadamente da visibilidade do repositório. Veja a
 [documentação de acesso e visibilidade do GitHub Packages](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
 
 O simulador é didático. As hipóteses e alíquotas são fornecidas pelo usuário.
