@@ -98,6 +98,22 @@ Para fixar uma versão, defina `RTC_IMAGE` no `.env` com a tag da release, por e
 RTC_IMAGE=ghcr.io/sergiofuchs/simulador-reforma-tributaria:2026.12.13
 ```
 
+## Edição simultânea de análises
+
+A partir da imagem `2026.12.14`, abrir uma análise salva reserva a edição para
+o navegador atual. Em outro computador, a mesma análise fica em **somente leitura**:
+é possível consultar e duplicar, mas salvar e excluir ficam bloqueados.
+
+A reserva é renovada enquanto a tela mantém conexão com o servidor. Use
+**Voltar às análises** para liberá-la ao sair. Se fechar a aba, perder a conexão
+ou desligar o computador, ela expira após **3 minutos sem renovação**. Depois,
+use **Reabrir para editar** no outro computador.
+
+O controle fica no mesmo banco persistente; os campos são criados automaticamente
+na atualização, preservando as análises e os resultados salvos. Mantenha os cookies
+habilitados. O bloqueio controla a edição por navegador, sem identificar usuários
+pelo nome nem substituir autenticação.
+
 ## Executar pelo pacote de uma release
 
 As releases também podem disponibilizar o arquivo `webapp-linux-amd64.tar.gz` e
